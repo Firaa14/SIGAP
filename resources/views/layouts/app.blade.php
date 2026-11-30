@@ -304,13 +304,24 @@
                     </a>
                 @endif
 
-                <a href="{{ route('cbm.asset.create') }}"
-                    class="sidebar-nav-item {{ request()->routeIs('cbm.asset.*') ? 'active' : '' }}"
-                    id="nav-equipment-create"
-                    @guest data-requires-auth="true" data-feature-id="Insert Equipment" data-feature="Insert Equipment" @endguest>
-                    <span class="nav-icon">＋</span>
-                    <span class="nav-label" data-i18n="nav_insert_equipment">Insert Asset CBM</span>
-                </a>
+                @if ($isCbm)
+                    {{-- Peran CBM: Insert Asset CBM --}}
+                    <a href="{{ route('cbm.asset.create') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('cbm.asset.*') ? 'active' : '' }}"
+                        id="nav-equipment-create">
+                        <span class="nav-icon">＋</span>
+                        <span class="nav-label" data-i18n="nav_insert_equipment_cbm">Insert Asset CBM</span>
+                    </a>
+                @else
+                    {{-- Peran SO / guest: Insert Equipment --}}
+                    <a href="{{ route('equipment.create') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('equipment.*') ? 'active' : '' }}"
+                        id="nav-equipment-create"
+                        @guest data-requires-auth="true" data-feature-id="Insert Equipment" data-feature="Insert Equipment" @endguest>
+                        <span class="nav-icon">＋</span>
+                        <span class="nav-label" data-i18n="nav_insert_equipment">Insert Equipment</span>
+                    </a>
+                @endif
 
                 <hr class="sidebar-divider">
 
@@ -478,12 +489,16 @@
 
             <div class="guide-tabs">
                 <button type="button" class="guide-tab active" data-guide-tab="upload" data-i18n="{{ $isCbm ? 'guide_tab_upload_cbm' : 'guide_tab_upload' }}">{{ $isCbm ? 'Upload Data CBM' : 'Upload Power Query' }}</button>
+                @if ($isCbm)
                 <button type="button" class="guide-tab" data-guide-tab="insert" data-i18n="guide_tab_insert">Insert Asset CBM</button>
+                @endif
             </div>
 
             <div class="guide-body">
                 <div class="guide-pane active" id="guide-pane-upload" data-i18n="{{ $isCbm ? 'guide_upload_cbm_html' : 'guide_upload_html' }}"></div>
+                @if ($isCbm)
                 <div class="guide-pane" id="guide-pane-insert" data-i18n="guide_insert_html"></div>
+                @endif
             </div>
         </div>
     </div>
@@ -499,7 +514,8 @@
                 nav_dashboard: 'Dashboard',
                 nav_upload_wo: 'Upload Data WO',
                 nav_upload_cbm: 'Upload Data CBM',
-                nav_insert_equipment: 'Insert Asset CBM',
+                nav_insert_equipment: 'Insert Equipment',
+                nav_insert_equipment_cbm: 'Insert Asset CBM',
                 nav_data_plta: 'Data PLTA',
                 sidebar_ui_prototype: 'UI Prototype',
                 aria_main_navigation: 'Navigasi Utama',
@@ -712,11 +728,12 @@
                     <ol>
                         <li>Login dulu sebagai CBM.</li>
                         <li>Buka menu Insert Asset CBM, lalu pilih PLTA dan unit (pilih dari daftar atau ketik unit baru).</li>
-                        <li>Isi System dan Equipment.</li>
-                        <li>Isi ASSETNUM secara manual. 4 karakter pertama harus sesuai kode PLTA yang dipilih, dan pastikan belum dipakai asset lain.</li>
+                        <li>Isi System dan Equipment. </li>
+                        <li>ASSETNUM terisi otomatis dari PLTA, unit, dan nomor urut. Ubah jika perlu.</li>
+                        <li>Isi Nama di file Excel kalau namanya berbeda dengan nama equipment (pisahkan dengan koma), lalu centang Parameter yang berlaku.</li>
                         <li>Klik Simpan asset.</li>
                     </ol>
-                    <p>Insert hanya dipakai untuk menambah asset baru. Kalau asset sudah terdaftar, langsung saja Upload.</p>`,
+                    <p>Insert hanya dipakai untuk menambah asset baru. Kalau asset sudah terdaftar, langsung saja Upload. 4 karakter pertama ASSETNUM adalah kode PLTA, jadi pastikan sesuai dengan PLTA yang dipilih. Parameter yang tidak dicentang tampil "-" di tabel PLTA.</p>`,
             },
 
             en: {
@@ -725,7 +742,8 @@
                 nav_dashboard: 'Dashboard',
                 nav_upload_wo: 'Upload WO Data',
                 nav_upload_cbm: 'Upload CBM Data',
-                nav_insert_equipment: 'Insert Asset CBM',
+                nav_insert_equipment: 'Insert Equipment',
+                nav_insert_equipment_cbm: 'Insert Asset CBM',
                 nav_data_plta: 'PLTA Data',
                 sidebar_ui_prototype: 'UI Prototype',
                 aria_main_navigation: 'Main Navigation',
@@ -937,11 +955,12 @@
                     <ol>
                         <li>Log in first as CBM.</li>
                         <li>Open Insert Asset CBM, then select the PLTA and unit (pick from the list or type a new one).</li>
-                        <li>Fill in System and Equipment.</li>
-                        <li>Fill in ASSETNUM manually. The first 4 characters must match the selected PLTA's code, and it must not already be used by another asset.</li>
+                        <li>Fill in System and Equipment. KKS can be left empty.</li>
+                        <li>ASSETNUM is filled in automatically from the PLTA, unit, and sequence number. Change it if needed.</li>
+                        <li>Fill in the name used in the Excel file if it differs from the equipment name (separate with commas), then tick the applicable Parameters.</li>
                         <li>Click Save asset.</li>
                     </ol>
-                    <p>Insert is only for adding a new asset. If the asset is already registered, go straight to Upload.</p>`,
+                    <p>Insert is only for adding a new asset. If the asset is already registered, go straight to Upload. The first 4 characters of ASSETNUM are the PLTA code, so make sure it matches the selected PLTA. Unticked parameters show "-" in the PLTA table.</p>`,
             },
         };
 

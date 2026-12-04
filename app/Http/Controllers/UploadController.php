@@ -16,9 +16,11 @@ class UploadController extends Controller
     {
         $pltaList = DashboardController::pltaList();
 
-        if (session('login_role') === 'CBM') {
+        if (auth()->user()?->isCbmView()) {
             return view('upload.cbm', compact('pltaList'));
         }
+
+        $this->authorizeWoUpload();
 
         return view('upload.index', [
             'pltaList' => $pltaList,
@@ -29,9 +31,11 @@ class UploadController extends Controller
 
     public function preview(Request $request, ExcelUploadService $service): View|RedirectResponse
     {
-        if (session('login_role') === 'CBM') {
+        if (auth()->user()?->isCbmView()) {
             return redirect()->route('upload.index');
         }
+
+        $this->authorizeWoUpload();
 
         $pltaList = DashboardController::pltaList();
 
@@ -132,9 +136,11 @@ class UploadController extends Controller
 
     public function commit(Request $request, ExcelUploadService $service): RedirectResponse
     {
-        if (session('login_role') === 'CBM') {
+        if (auth()->user()?->isCbmView()) {
             return redirect()->route('upload.index');
         }
+
+        $this->authorizeWoUpload();
 
         $validRows = session('upload_valid_rows');
         $filename = session('upload_filename');
@@ -186,6 +192,8 @@ class UploadController extends Controller
 
     public function result(UploadHistory $history): View
     {
+        $this->authorizeWoUpload();
+
         $pltaList = DashboardController::pltaList();
 
         $canonicalOrder = collect($pltaList)->pluck('name');
@@ -201,5 +209,14 @@ class UploadController extends Controller
             'history' => $history,
             'pltaDistribution' => $pltaDistribution,
         ]);
+    }
+
+    private function authorizeWoUpload(): void
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->canAccessWoWrite(),
+            403,
+            'Akses ditolak. Fitur ini hanya tersedia untuk SO.'
+        );
     }
 }

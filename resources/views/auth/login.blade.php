@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('images/sigap-logo.png') }}">
 
     <title>Login - DIKKP</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <script>
         (function () {
@@ -350,9 +351,69 @@
             color: #94a3b8;
         }
 
-        select.input-box {
-            cursor: pointer;
-            appearance: auto;
+        .role-auto-field {
+            position: relative;
+        }
+
+        .role-readonly-input {
+            padding-right: 72px;
+            cursor: not-allowed;
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.92;
+            font-weight: 600;
+        }
+
+        .role-lock-badge {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: rgba(100, 116, 139, 0.14);
+            color: var(--login-muted);
+            pointer-events: none;
+        }
+
+        .role-auto-field.is-matched .role-readonly-input {
+            border-color: #16a34a;
+            background: rgba(22, 163, 74, 0.08);
+            color: #15803d;
+        }
+
+        [data-theme="dark"] .role-auto-field.is-matched .role-readonly-input {
+            border-color: #4ade80;
+            background: rgba(34, 197, 94, 0.14);
+            color: #86efac;
+        }
+
+        .role-auto-field.is-matched .role-lock-badge {
+            background: rgba(22, 163, 74, 0.18);
+            color: #15803d;
+        }
+
+        [data-theme="dark"] .role-auto-field.is-matched .role-lock-badge {
+            background: rgba(34, 197, 94, 0.25);
+            color: #86efac;
+        }
+
+        .role-hint {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--login-muted);
+        }
+
+        .role-hint.is-matched {
+            color: #15803d;
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .role-hint.is-matched {
+            color: #86efac;
         }
 
         .error {
@@ -598,7 +659,7 @@
 
             @endif
 
-            <form action="{{ route('login.process') }}" method="POST">
+            <form action="{{ route('login.process') }}" method="POST" id="login-form">
 
                 @csrf
 
@@ -661,25 +722,20 @@
 
                 <div class="form-group">
 
-                    <label for="role" id="label-role">
+                    <label for="role-display" id="label-role">
                         Role
                     </label>
 
-                    <select name="role" id="role" class="input-box" required>
-
-                        <option value="" disabled selected id="opt-select-role">
-                            Pilih Role
-                        </option>
-
-                        <option value="SO">
-                            SO
-                        </option>
-
-                        <option value="CBM">
-                            CBM
-                        </option>
-
-                    </select>
+                    <div class="role-auto-field" id="role-auto-field">
+                        <input type="text" id="role-display" class="input-box role-readonly-input"
+                            placeholder="Terisi otomatis jika email & password cocok"
+                            data-placeholder-id="Terisi otomatis jika email & password cocok"
+                            data-placeholder-en="Auto-filled when email & password match"
+                            readonly tabindex="-1" aria-readonly="true" autocomplete="off">
+                        <span class="role-lock-badge" id="role-lock-badge" aria-hidden="true">AUTO</span>
+                    </div>
+                    <input type="hidden" name="role" id="role" value="">
+                    <div class="role-hint" id="role-hint">Masukkan email dan password yang valid untuk mengisi role otomatis.</div>
 
                 </div>
 
@@ -722,7 +778,12 @@
                 label_password: 'Password',
                 label_remember: 'Ingat saya',
                 label_role: 'Role',
-                opt_select_role: 'Pilih Role',
+                placeholder_role: 'Terisi otomatis jika email & password cocok',
+                role_hint_idle: 'Masukkan email dan password yang valid untuk mengisi role otomatis.',
+                role_hint_checking: 'Memeriksa kecocokan akun...',
+                role_hint_matched: 'Role terdeteksi otomatis dan terkunci sesuai akun Anda.',
+                role_badge_auto: 'AUTO',
+                role_badge_locked: 'TERKUNCI',
                 btn_submit: 'MASUK',
                 btn_back: 'Kembali ke Dashboard',
                 footer: '© ' + new Date().getFullYear() + ' DIKKP by Intern Universitas Brawijaya.',
@@ -744,7 +805,12 @@
                 label_password: 'Password',
                 label_remember: 'Remember me',
                 label_role: 'Role',
-                opt_select_role: 'Select Role',
+                placeholder_role: 'Auto-filled when email & password match',
+                role_hint_idle: 'Enter a valid email and password to auto-fill your role.',
+                role_hint_checking: 'Checking account credentials...',
+                role_hint_matched: 'Role auto-detected and locked to your account.',
+                role_badge_auto: 'AUTO',
+                role_badge_locked: 'LOCKED',
                 btn_submit: 'SIGN IN',
                 btn_back: 'Back to Dashboard',
                 footer: '© ' + new Date().getFullYear() + ' DIKKP by Intern Universitas Brawijaya.',
@@ -789,7 +855,7 @@
             var labelPass = document.getElementById('label-password');
             var labelRemember = document.getElementById('label-remember');
             var labelRole = document.getElementById('label-role');
-            var optRole = document.getElementById('opt-select-role');
+            var roleDisplay = document.getElementById('role-display');
             var emailInput = document.getElementById('email');
             var passInput = document.getElementById('password');
 
@@ -802,9 +868,10 @@
             if (labelPass) { labelPass.textContent = d.label_password; }
             if (labelRemember) { labelRemember.textContent = d.label_remember; }
             if (labelRole) { labelRole.textContent = d.label_role; }
-            if (optRole) { optRole.textContent = d.opt_select_role; }
+            if (roleDisplay) { roleDisplay.placeholder = d.placeholder_role; }
             if (emailInput) { emailInput.placeholder = d.placeholder_email; }
             if (passInput) { passInput.placeholder = d.placeholder_pass; }
+            if (typeof window.__syncRoleHintLang === 'function') { window.__syncRoleHintLang(lang); }
             updatePasswordToggleLabel(lang);
 
             // Left panel
@@ -875,6 +942,159 @@
                 updatePasswordToggleLabel(getLoginLang());
             });
         }
+
+        // Auto-detect role from email + password
+        (function () {
+            var loginForm = document.getElementById('login-form');
+            var emailEl = document.getElementById('email');
+            var passEl = document.getElementById('password');
+            var roleHidden = document.getElementById('role');
+            var roleDisplay = document.getElementById('role-display');
+            var roleWrap = document.getElementById('role-auto-field');
+            var roleBadge = document.getElementById('role-lock-badge');
+            var roleHint = document.getElementById('role-hint');
+            var detectUrl = @json(route('login.detect-role'));
+            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+            if (!loginForm || !emailEl || !passEl || !roleHidden || !roleDisplay) { return; }
+
+            var debounceTimer = null;
+            var activeController = null;
+            var lastCheckedKey = '';
+            var roleState = 'idle'; // 'idle' | 'checking' | 'matched'
+            var isSubmitting = false;
+
+            function syncRoleStatusText(lang) {
+                var d = LOGIN_I18N[lang || getLoginLang()];
+                if (roleState === 'matched') {
+                    roleWrap.classList.add('is-matched');
+                    roleHint.classList.add('is-matched');
+                    roleHint.textContent = d.role_hint_matched;
+                    roleBadge.textContent = d.role_badge_locked;
+                } else if (roleState === 'checking') {
+                    roleWrap.classList.remove('is-matched');
+                    roleHint.classList.remove('is-matched');
+                    roleHint.textContent = d.role_hint_checking;
+                    roleBadge.textContent = d.role_badge_auto;
+                } else {
+                    roleWrap.classList.remove('is-matched');
+                    roleHint.classList.remove('is-matched');
+                    roleHint.textContent = d.role_hint_idle;
+                    roleBadge.textContent = d.role_badge_auto;
+                }
+            }
+
+            window.__syncRoleHintLang = syncRoleStatusText;
+
+            function clearRole() {
+                roleHidden.value = '';
+                roleDisplay.value = '';
+                roleState = 'idle';
+                syncRoleStatusText();
+            }
+
+            function currentKey() {
+                return emailEl.value.trim().toLowerCase() + '\n' + passEl.value;
+            }
+
+            function detectRole() {
+                var email = emailEl.value.trim();
+                var password = passEl.value;
+                var key = currentKey();
+
+                if (!email || !password) {
+                    lastCheckedKey = '';
+                    clearRole();
+                    return Promise.resolve(false);
+                }
+
+                if (activeController) {
+                    activeController.abort();
+                }
+
+                activeController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                roleState = 'checking';
+                syncRoleStatusText();
+
+                return fetch(detectUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email, password: password }),
+                    signal: activeController ? activeController.signal : undefined
+                })
+                .then(function (res) {
+                    if (!res.ok) { return { matched: false }; }
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (currentKey() !== key) { return false; }
+                    lastCheckedKey = key;
+                    if (data && data.matched && data.role) {
+                        roleHidden.value = data.role;
+                        roleDisplay.value = data.label || data.role;
+                        roleState = 'matched';
+                        syncRoleStatusText();
+                        return true;
+                    }
+                    clearRole();
+                    return false;
+                })
+                .catch(function (err) {
+                    if (err && err.name === 'AbortError') { return false; }
+                    clearRole();
+                    return false;
+                });
+            }
+
+            function scheduleDetect() {
+                clearTimeout(debounceTimer);
+                var email = emailEl.value.trim();
+                var password = passEl.value;
+                if (!email || !password) {
+                    lastCheckedKey = '';
+                    clearRole();
+                    return;
+                }
+                if (currentKey() !== lastCheckedKey) {
+                    roleHidden.value = '';
+                    roleDisplay.value = '';
+                    roleState = 'idle';
+                    syncRoleStatusText();
+                }
+                debounceTimer = setTimeout(detectRole, 250);
+            }
+
+            emailEl.addEventListener('input', scheduleDetect);
+            passEl.addEventListener('input', scheduleDetect);
+            emailEl.addEventListener('change', detectRole);
+            passEl.addEventListener('change', detectRole);
+
+            loginForm.addEventListener('submit', function (e) {
+                if (isSubmitting) { return; }
+                var email = emailEl.value.trim();
+                var password = passEl.value;
+                if (email && password && currentKey() !== lastCheckedKey) {
+                    e.preventDefault();
+                    clearTimeout(debounceTimer);
+                    detectRole().finally(function () {
+                        isSubmitting = true;
+                        loginForm.submit();
+                    });
+                }
+            });
+
+            // Check immediately on load (handles browser autofill / old input)
+            if (emailEl.value.trim() && passEl.value) {
+                detectRole();
+            } else {
+                syncRoleStatusText();
+            }
+        })();
     </script>
 
 </body>

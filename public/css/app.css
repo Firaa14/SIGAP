@@ -2320,6 +2320,50 @@ body,
     flex-shrink: 0;
 }
 
+.role-switcher-form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+.topbar-role-switcher {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(74, 158, 255, 0.35);
+    background: var(--bg-surface-2, #F7F9FC);
+    color: var(--text-primary, #172033);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.topbar-role-switcher:focus {
+    border-color: var(--color-accent, #0066CC);
+    box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+}
+
+[data-theme="dark"] .topbar-role-switcher {
+    background: rgba(25, 48, 82, 0.9);
+    color: #E2E8F0;
+    border-color: rgba(74, 158, 255, 0.35);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .btn-login-topbar {
     display: inline-flex;
     align-items: center;

@@ -13,9 +13,15 @@ class EquipmentController extends Controller
 {
     public function create(): View
     {
-        if (session('login_role') === 'CBM') {
+        if (auth()->user()?->isCbmView()) {
             return view('equipment.cbm');
         }
+
+        abort_unless(
+            auth()->check() && auth()->user()->canAccessWoWrite(),
+            403,
+            'Akses ditolak. Fitur ini hanya tersedia untuk SO.'
+        );
 
         $pltas = Plta::query()
             ->orderBy('nama_plta')
@@ -26,7 +32,12 @@ class EquipmentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_if(session('login_role') === 'CBM', 403, 'Fitur Insert Equipment belum tersedia untuk CBM.');
+        abort_if(auth()->user()?->isCbmView(), 403, 'Fitur Insert Equipment belum tersedia untuk CBM.');
+        abort_unless(
+            auth()->check() && auth()->user()->canAccessWoWrite(),
+            403,
+            'Akses ditolak. Fitur ini hanya tersedia untuk SO.'
+        );
 
         $validated = $request->validate([
             'plta_id' => ['required', 'integer', 'exists:pltas,id'],
@@ -53,7 +64,7 @@ class EquipmentController extends Controller
      */
     public function updateStatus(Request $request, string $assetnum): JsonResponse
     {
-        if (session('login_role') !== 'SO') {
+        if (! auth()->user()?->canEditEquipmentStatus()) {
             return response()->json([
                 'error' => 'Akses ditolak. Fitur ini hanya tersedia untuk SO.',
             ], 403);

@@ -214,6 +214,6 @@ class CbmAssetController extends Controller
 
     private function authorizeCbm(): void
     {
-        abort_unless(session('login_role') === 'CBM', 403);
+        abort_unless(auth()->check() && auth()->user()->canAccessCbmWrite(), 403);
     }
 }

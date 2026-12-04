@@ -326,16 +326,14 @@
                                             <option value="Not Ready" {{ $eq['status_operasi'] === 'Not Ready' ? 'selected' : '' }}>Not Ready</option>
                                         </select>
                                     @else
-                                        {{-- Guest / Reviewer: read-only, klik memunculkan modal login --}}
+                                        {{-- Guest / Reviewer: read-only, klik memunculkan modal login untuk guest --}}
                                         <span class="status-select {{ $statusSelectClass }} status-select-readonly"
                                             id="status-{{ $eq['assetnum'] }}"
                                             data-assetnum="{{ $eq['assetnum'] }}"
-                                            data-requires-auth="true"
-                                            data-feature="Change Operating Status"
-                                            title="Log in as SO or CBM to change the status"
-                                            role="button"
-                                            tabindex="0"
-                                            aria-label="Status: {{ $eq['status_operasi'] }}. Login required to change it.">{{ $eq['status_operasi'] }}</span>
+                                            @guest data-requires-auth="true" data-feature="Change Operating Status" @endguest
+                                            title="{{ auth()->check() ? 'Role Anda tidak memiliki akses ubah status' : 'Log in as SO or CBM to change the status' }}"
+                                            @guest role="button" tabindex="0" @endguest
+                                            aria-label="Status: {{ $eq['status_operasi'] }}.">{{ $eq['status_operasi'] }}</span>
                                     @endif
                                 </td>
                                 @if(!$isReadOnlyView)

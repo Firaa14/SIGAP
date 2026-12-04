@@ -932,7 +932,7 @@
                         Reviewer
                         <span class="lp-flow-role-badge review">READ</span>
                     </div>
-                    <p class="lp-flow-role-desc">Pengguna yang mengakses sistem tanpa login atau dengan akun Reviewer.
+                    <p class="lp-flow-role-desc">Pengguna yang mengakses sistem tanpa login (akses read-only).
                     </p>
                     <div class="lp-flow-role-perms">
                         <span class="lp-flow-role-perm"><span class="checkmark" aria-hidden="true">✓</span> Lihat

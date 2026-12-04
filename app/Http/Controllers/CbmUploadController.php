@@ -159,6 +159,8 @@ class CbmUploadController extends Controller
 
     public function cancel(): RedirectResponse
     {
+        $this->authorizeUpload();
+
         $this->deleteTempFile();
         session()->forget('cbm_import');
 
@@ -258,6 +260,10 @@ class CbmUploadController extends Controller
 
     private function authorizeUpload(): void
     {
-        abort_unless(auth()->check(), 403);
+        abort_unless(
+            auth()->check() && auth()->user()->canAccessCbmWrite(),
+            403,
+            'Akses ditolak. Fitur Upload CBM hanya tersedia untuk CBM.'
+        );
     }
 }

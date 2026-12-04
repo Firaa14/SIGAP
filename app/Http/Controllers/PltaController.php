@@ -50,9 +50,10 @@ class PltaController extends Controller
                 ])->all()
             : [];
 
-        $canEditStatus = session('login_role') === 'SO';
-        $isCbm = session('login_role') === 'CBM';
-        $isPublicView = ! auth()->check();
+        $user = auth()->user();
+        $canEditStatus = $user !== null && $user->canEditEquipmentStatus();
+        $isCbm = $user !== null && $user->isCbmView();
+        $isPublicView = $user === null;
         $isReadOnlyView = ! $canEditStatus;
         $cbmEquipments = ($isCbm || $isReadOnlyView)
             ? $cbmService->forEquipment($pltaModel?->equipments ?? collect())

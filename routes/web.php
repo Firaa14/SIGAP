@@ -28,8 +28,16 @@ Route::get('/landing/stats', [LandingController::class, 'statsData'])
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
+Route::post('/login/detect-role', [AuthController::class, 'detectRole'])
+    ->middleware('throttle:30,1')
+    ->name('login.detect-role');
+
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
+
+Route::post('/switch-role', [AuthController::class, 'switchRole'])
+    ->middleware('auth')
+    ->name('role.switch');
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')

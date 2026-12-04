@@ -282,30 +282,47 @@
                 </a>
 
                 @php
-                    $isCbm = auth()->check()
-                        && strtoupper((string) session('login_role', auth()->user()->name)) === 'CBM';
+                    $currentUser = auth()->user();
+                    $activeRole = $currentUser ? $currentUser->activeRole() : null;
+                    $isTesterAccount = $currentUser?->isTester() ?? false;
+                    $isTesterMode = $currentUser && $activeRole === \App\Models\User::ROLE_TESTER;
+                    $isCbm = $currentUser && $activeRole === \App\Models\User::ROLE_CBM;
                 @endphp
 
-                @if ($isCbm)
-                    {{-- Peran CBM: menuju halaman Upload Data CBM --}}
+                @if ($isTesterMode)
+                    {{-- Peran Tester (All Access): akses semua fitur WO & CBM --}}
+                    <a href="{{ route('upload.index') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('upload.*') ? 'active' : '' }}"
+                        id="nav-upload">
+                        <span class="nav-icon">↑</span>
+                        <span class="nav-label" data-i18n="nav_upload_wo">Upload Data WO</span>
+                    </a>
+                    <a href="{{ route('equipment.create') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('equipment.*') ? 'active' : '' }}"
+                        id="nav-equipment-create">
+                        <span class="nav-icon">＋</span>
+                        <span class="nav-label" data-i18n="nav_insert_equipment">Insert Equipment</span>
+                    </a>
                     <a href="{{ route('cbm.upload.index') }}"
                         class="sidebar-nav-item {{ request()->routeIs('cbm.upload.*') ? 'active' : '' }}"
                         id="nav-upload-cbm">
                         <span class="nav-icon">↑</span>
                         <span class="nav-label" data-i18n="nav_upload_cbm">Upload Data CBM</span>
                     </a>
-                @else
-                    <a href="{{ route('upload.index') }}"
-                        class="sidebar-nav-item {{ request()->routeIs('upload.*') ? 'active' : '' }}"
-                        id="nav-upload"
-                        @guest data-requires-auth="true" data-feature-id="Upload Data WO" data-feature="Upload Data WO" @endguest>
-                        <span class="nav-icon">↑</span>
-                        <span class="nav-label" data-i18n="nav_upload_wo">Upload Data WO</span>
+                    <a href="{{ route('cbm.asset.create') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('cbm.asset.*') ? 'active' : '' }}"
+                        id="nav-cbm-asset-create">
+                        <span class="nav-icon">＋</span>
+                        <span class="nav-label" data-i18n="nav_insert_equipment_cbm">Insert Asset CBM</span>
                     </a>
-                @endif
-
-                @if ($isCbm)
-                    {{-- Peran CBM: Insert Asset CBM --}}
+                @elseif ($isCbm)
+                    {{-- Peran CBM: menuju halaman Upload Data CBM & Insert Asset CBM --}}
+                    <a href="{{ route('cbm.upload.index') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('cbm.upload.*') ? 'active' : '' }}"
+                        id="nav-upload-cbm">
+                        <span class="nav-icon">↑</span>
+                        <span class="nav-label" data-i18n="nav_upload_cbm">Upload Data CBM</span>
+                    </a>
                     <a href="{{ route('cbm.asset.create') }}"
                         class="sidebar-nav-item {{ request()->routeIs('cbm.asset.*') ? 'active' : '' }}"
                         id="nav-equipment-create">
@@ -313,7 +330,14 @@
                         <span class="nav-label" data-i18n="nav_insert_equipment_cbm">Insert Asset CBM</span>
                     </a>
                 @else
-                    {{-- Peran SO / guest: Insert Equipment --}}
+                    {{-- Peran SO / guest (Reviewer sebelum login): Upload WO & Insert Equipment --}}
+                    <a href="{{ route('upload.index') }}"
+                        class="sidebar-nav-item {{ request()->routeIs('upload.*') ? 'active' : '' }}"
+                        id="nav-upload"
+                        @guest data-requires-auth="true" data-feature-id="Upload Data WO" data-feature="Upload Data WO" @endguest>
+                        <span class="nav-icon">↑</span>
+                        <span class="nav-label" data-i18n="nav_upload_wo">Upload Data WO</span>
+                    </a>
                     <a href="{{ route('equipment.create') }}"
                         class="sidebar-nav-item {{ request()->routeIs('equipment.*') ? 'active' : '' }}"
                         id="nav-equipment-create"
@@ -400,9 +424,22 @@
                     </button>
 
                     @auth
-                        {{-- Role badge + Logout --}}
+                        {{-- Role badge + Tester role switcher + Logout --}}
+                        @if ($isTesterAccount)
+                            <form action="{{ route('role.switch') }}" method="POST" class="role-switcher-form" id="role-switcher-form">
+                                @csrf
+                                <label for="role-switcher-select" class="sr-only">Mode Role Testing</label>
+                                <select name="role" id="role-switcher-select" class="topbar-role-switcher"
+                                    onchange="this.form.submit()"
+                                    title="Akun Tester: pindah mode role tanpa berganti akun">
+                                    <option value="Tester" @selected($activeRole === 'Tester')>Tester (All Access)</option>
+                                    <option value="SO" @selected($activeRole === 'SO')>Mode: SO</option>
+                                    <option value="CBM" @selected($activeRole === 'CBM')>Mode: CBM</option>
+                                </select>
+                            </form>
+                        @endif
                         <span class="topbar-role-badge" data-i18n-title="active_role" title="Current active role">
-                            {{ session('login_role', auth()->user()->name) }}
+                            {{ $activeRole }}
                         </span>
                         <form action="{{ route('logout') }}" method="POST" id="logout-form">
                             @csrf

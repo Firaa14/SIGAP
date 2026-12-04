@@ -48,7 +48,7 @@ class DashboardController extends Controller
     public static function pltaMapData(): array
     {
         $pltas = Plta::query()->orderBy('id')->with('equipments.wos')->get();
-        $isCbm = session('login_role') === 'CBM';
+        $isCbm = auth()->check() && auth()->user()->isCbmView();
         $cbmService = $isCbm ? new CbmEquipmentService() : null;
 
         return $pltas->map(function (Plta $plta) use ($isCbm, $cbmService): array {
@@ -194,7 +194,7 @@ class DashboardController extends Controller
     {
         $pltaList = self::pltaList();
         $mapData = self::pltaMapData();
-        $isCbm = session('login_role') === 'CBM';
+        $isCbm = auth()->check() && auth()->user()->isCbmView();
 
         // ── Stats dari DB ─────────────────────────────────────────────────────
         $totalEquipment = $isCbm ? array_sum(array_column($mapData, 'total_equipment')) : Equipment::count();
